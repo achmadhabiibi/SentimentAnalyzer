@@ -1,487 +1,1209 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sentiment Analyzer — AI-Powered Text Analysis</title>
-<style>
-  :root {
-    --bg: #0f1117;
-    --surface: #1a1d27;
-    --surface2: #23273a;
-    --border: #2e3349;
-    --accent: #6c63ff;
-    --accent2: #a78bfa;
-    --pos: #34d399;
-    --neg: #f87171;
-    --neu: #94a3b8;
-    --text: #e2e8f0;
-    --muted: #64748b;
-    --radius: 14px;
-  }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sentiment & Expression Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <style>
+    :root {
+      --bg: #111215;
+      --surface: #18191d;
+      --surface-raised: #202228;
+      --border: #2a2d35;
+      --border-hover: #3c404b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --pos: #10b981;
+      --pos-bg: rgba(16, 185, 129, 0.1);
+      --pos-border: rgba(16, 185, 129, 0.28);
+      --neg: #ef4444;
+      --neg-bg: rgba(239, 68, 68, 0.1);
+      --neg-border: rgba(239, 68, 68, 0.28);
+      --neu: #9ca3af;
+      --neu-bg: rgba(156, 163, 175, 0.1);
+      --neu-border: rgba(156, 163, 175, 0.25);
+      --text: #f3f4f6;
+      --text-dim: #9ca3af;
+      --text-muted: #6b7280;
+      --radius: 10px;
+    }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    min-height: 100vh;
-  }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
 
-  /* Header */
-  header {
-    background: linear-gradient(135deg, #1a1d27 0%, #12142e 100%);
-    border-bottom: 1px solid var(--border);
-    padding: 20px 32px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-  .logo { display: flex; align-items: center; gap: 12px; }
-  .logo-icon { font-size: 28px; }
-  .logo h1 { font-size: 1.3rem; font-weight: 700; color: var(--text); }
-  .logo span { font-size: 0.75rem; background: var(--accent); color: white; padding: 2px 8px; border-radius: 20px; margin-left: 8px; }
-  .api-link { color: var(--accent2); font-size: 0.85rem; text-decoration: none; border: 1px solid var(--border); padding: 6px 14px; border-radius: 8px; transition: all .2s; }
-  .api-link:hover { background: var(--accent); color: white; border-color: var(--accent); }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-  /* Layout */
-  main { max-width: 900px; margin: 40px auto; padding: 0 20px 60px; }
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
 
-  /* Cards */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    margin-bottom: 20px;
-  }
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
 
-  .card-title {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 16px;
-  }
+    .brand .version {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
 
-  /* Textarea */
-  .input-wrap { position: relative; }
+    .api-link {
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
 
-  textarea {
-    width: 100%;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: var(--text);
-    font-size: 1rem;
-    line-height: 1.6;
-    padding: 16px;
-    resize: vertical;
-    min-height: 130px;
-    outline: none;
-    transition: border-color .2s;
-    font-family: inherit;
-  }
+    .api-link:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+      background: var(--surface-raised);
+    }
 
-  textarea:focus { border-color: var(--accent); }
-  textarea::placeholder { color: var(--muted); }
+    /* Main Container */
+    main {
+      max-width: 920px;
+      margin: 32px auto;
+      padding: 0 20px 64px;
+    }
 
-  .char-count {
-    position: absolute;
-    bottom: 10px;
-    right: 14px;
-    font-size: 0.75rem;
-    color: var(--muted);
-  }
+    /* Segmented Tab Navigation */
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      gap: 4px;
+    }
 
-  /* Controls */
-  .controls { display: flex; gap: 12px; margin-top: 14px; align-items: center; flex-wrap: wrap; }
+    .tab {
+      padding: 7px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      transition: all 0.15s ease;
+      user-select: none;
+    }
 
-  select {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text);
-    padding: 10px 14px;
-    font-size: 0.9rem;
-    outline: none;
-    cursor: pointer;
-  }
+    .tab:hover:not(.active) {
+      color: var(--text);
+    }
 
-  .btn {
-    padding: 10px 24px;
-    border: none;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all .2s;
-  }
+    .tab.active {
+      background: var(--surface-raised);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-hover);
+    }
 
-  .btn-primary {
-    background: var(--accent);
-    color: white;
-    flex: 1;
-  }
-  .btn-primary:hover { background: #5a52e0; transform: translateY(-1px); }
-  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .tab-panel {
+      display: none;
+    }
 
-  .btn-clear {
-    background: var(--surface2);
-    color: var(--muted);
-    border: 1px solid var(--border);
-  }
-  .btn-clear:hover { color: var(--text); }
+    .tab-panel.active {
+      display: block;
+    }
 
-  /* Result */
-  #result { display: none; }
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
 
-  .sentiment-banner {
-    border-radius: 12px;
-    padding: 24px 28px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    margin-bottom: 20px;
-  }
+    .card-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+      display: block;
+    }
 
-  .banner-POSITIF, .banner-POSITIVE { background: linear-gradient(135deg, #064e3b, #065f46); border: 1px solid #34d399; }
-  .banner-NEGATIF, .banner-NEGATIVE { background: linear-gradient(135deg, #4c0519, #7f1d1d); border: 1px solid #f87171; }
-  .banner-NETRAL, .banner-NEUTRAL   { background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid #475569; }
+    /* Form Elements */
+    .input-wrap {
+      position: relative;
+    }
 
-  .banner-emoji { font-size: 3rem; }
-  .banner-text h2 { font-size: 1.6rem; font-weight: 800; }
-  .banner-text p { color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-top: 4px; }
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      padding: 14px;
+      resize: vertical;
+      min-height: 130px;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
 
-  .color-POSITIF, .color-POSITIVE { color: var(--pos); }
-  .color-NEGATIF, .color-NEGATIVE { color: var(--neg); }
-  .color-NETRAL, .color-NEUTRAL   { color: var(--neu); }
+    textarea:focus {
+      border-color: var(--primary);
+    }
 
-  /* Scores */
-  .scores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
 
-  .score-box {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px 20px;
-  }
+    .char-count {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
 
-  .score-box label { font-size: 0.75rem; color: var(--muted); display: block; margin-bottom: 4px; }
-  .score-box .value { font-size: 1.6rem; font-weight: 700; }
-  .score-pos .value { color: var(--pos); }
-  .score-neg .value { color: var(--neg); }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
 
-  /* Bar */
-  .bar-wrap { margin-bottom: 20px; }
-  .bar-labels { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
-  .bar-bg { background: var(--surface2); border-radius: 99px; height: 12px; overflow: hidden; position: relative; }
-  .bar-fill-pos { position: absolute; left: 0; top: 0; height: 100%; background: var(--pos); border-radius: 99px; transition: width .8s ease; }
-  .bar-fill-neg { position: absolute; right: 0; top: 0; height: 100%; background: var(--neg); border-radius: 99px; transition: width .8s ease; }
+    select {
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
 
-  /* Tags */
-  .tags-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    select:hover {
+      border-color: var(--border-hover);
+    }
 
-  .tag {
-    padding: 4px 12px;
-    border-radius: 99px;
-    font-size: 0.8rem;
-    font-weight: 500;
-  }
+    .btn {
+      padding: 9px 18px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+    }
 
-  .tag-pos { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); color: var(--pos); }
-  .tag-neg { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: var(--neg); }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      flex: 1;
+    }
 
-  /* Bulk */
-  .bulk-results { margin-top: 16px; }
-  .bulk-item {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 16px;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.9rem;
-  }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
 
-  .bulk-badge {
-    padding: 3px 10px;
-    border-radius: 99px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    white-space: nowrap;
-  }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
-  .bulk-badge.POSITIF, .bulk-badge.POSITIVE { background: rgba(52,211,153,0.15); color: var(--pos); }
-  .bulk-badge.NEGATIF, .bulk-badge.NEGATIVE { background: rgba(248,113,113,0.15); color: var(--neg); }
-  .bulk-badge.NETRAL,  .bulk-badge.NEUTRAL  { background: rgba(148,163,184,0.1); color: var(--neu); }
+    .btn-secondary {
+      background: var(--surface-raised);
+      color: var(--text-dim);
+      border-color: var(--border);
+    }
 
-  /* Spinner */
-  .spinner { display: none; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.2); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-secondary:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
 
-  /* Tabs */
-  .tabs { display: flex; gap: 4px; margin-bottom: 20px; }
-  .tab {
-    padding: 8px 18px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    border: 1px solid transparent;
-    transition: all .15s;
-    color: var(--muted);
-  }
-  .tab.active { background: var(--accent); color: white; }
-  .tab:not(.active):hover { background: var(--surface2); color: var(--text); }
+    .btn-danger {
+      background: var(--neg-bg);
+      color: var(--neg);
+      border-color: var(--neg-border);
+    }
 
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.18);
+    }
 
-  /* Info meta */
-  .meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); padding-top: 12px; border-top: 1px solid var(--border); margin-top: 16px; }
-  .meta span b { color: var(--text); }
+    /* Result Banner (Text & Face) */
+    #result {
+      display: none;
+    }
 
-  @media (max-width: 600px) {
-    header { flex-direction: column; gap: 12px; text-align: center; }
-    .scores-grid { grid-template-columns: 1fr; }
-  }
-</style>
+    .status-banner {
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .banner-POSITIF,
+    .banner-POSITIVE {
+      background: var(--pos-bg);
+      border-color: var(--pos-border);
+    }
+
+    .banner-NEGATIF,
+    .banner-NEGATIVE {
+      background: var(--neg-bg);
+      border-color: var(--neg-border);
+    }
+
+    .banner-NETRAL,
+    .banner-NEUTRAL {
+      background: var(--neu-bg);
+      border-color: var(--neu-border);
+    }
+
+    .banner-WAITING {
+      border-style: dashed;
+    }
+
+    .banner-main h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .banner-main p {
+      color: var(--text-dim);
+      font-size: 0.86rem;
+      margin-top: 2px;
+    }
+
+    .color-POSITIF,
+    .color-POSITIVE {
+      color: var(--pos);
+    }
+
+    .color-NEGATIF,
+    .color-NEGATIVE {
+      color: var(--neg);
+    }
+
+    .color-NETRAL,
+    .color-NEUTRAL {
+      color: var(--neu);
+    }
+
+    .color-WAITING {
+      color: var(--text-dim);
+    }
+
+    /* Scores Grid */
+    .scores-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .score-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+    }
+
+    .score-box label {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .score-box .value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .score-pos .value {
+      color: var(--pos);
+    }
+
+    .score-neg .value {
+      color: var(--neg);
+    }
+
+    /* Progress Bars */
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .bar-bg {
+      background: var(--bg);
+      border-radius: 4px;
+      height: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill-pos {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      background: var(--pos);
+      transition: width 0.5s ease;
+    }
+
+    .bar-fill-neg {
+      position: absolute;
+      right: 0;
+      top: 0;
+      height: 100%;
+      background: var(--neg);
+      transition: width 0.5s ease;
+    }
+
+    /* Keyword Tags */
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      padding: 3px 10px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .tag-pos {
+      background: var(--pos-bg);
+      border: 1px solid var(--pos-border);
+      color: var(--pos);
+    }
+
+    .tag-neg {
+      background: var(--neg-bg);
+      border: 1px solid var(--neg-border);
+      color: var(--neg);
+    }
+
+    /* Bulk Items */
+    .bulk-results {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bulk-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge.POSITIF,
+    .badge.POSITIVE {
+      background: var(--pos-bg);
+      color: var(--pos);
+      border: 1px solid var(--pos-border);
+    }
+
+    .badge.NEGATIF,
+    .badge.NEGATIVE {
+      background: var(--neg-bg);
+      color: var(--neg);
+      border: 1px solid var(--neg-border);
+    }
+
+    .badge.NETRAL,
+    .badge.NEUTRAL {
+      background: var(--neu-bg);
+      color: var(--neu);
+      border: 1px solid var(--neu-border);
+    }
+
+    /* Camera & Face Tab Specifics */
+    .status-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text-dim);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .dot.loading {
+      background: #f59e0b;
+      animation: pulse 1.2s infinite;
+    }
+
+    .dot.ready {
+      background: var(--pos);
+    }
+
+    .dot.error {
+      background: var(--neg);
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.35;
+      }
+    }
+
+    .camera-wrap {
+      position: relative;
+      background: #090a0c;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 16 / 9;
+      max-height: 440px;
+      margin-bottom: 16px;
+    }
+
+    #video,
+    #overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .placeholder-cam {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      gap: 6px;
+    }
+
+    .emotions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .emo-bar {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 14px;
+    }
+
+    .emo-bar label {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .emo-bar label span {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text);
+      font-size: 0.75rem;
+    }
+
+    .emo-track {
+      background: var(--surface-raised);
+      border-radius: 3px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .emo-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .emo-happy .emo-fill     { background: #10b981; }
+    .emo-sad .emo-fill       { background: #3b82f6; }
+    .emo-angry .emo-fill     { background: #ef4444; }
+    .emo-fearful .emo-fill   { background: #8b5cf6; }
+    .emo-disgusted .emo-fill { background: #f97316; }
+    .emo-surprised .emo-fill { background: #eab308; }
+    .emo-neutral .emo-fill   { background: #6b7280; }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+
+    .history-time {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+    }
+
+    .spinner {
+      display: none;
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .meta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 16px;
+    }
+
+    .meta span b {
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding: 14px 20px;
+      }
+
+      .scores-grid,
+      .emotions-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .emo-neutral {
+        grid-column: span 1 !important;
+      }
+
+      .tabs {
+        display: flex;
+        width: 100%;
+      }
+
+      .tab {
+        flex: 1;
+        text-align: center;
+        padding: 8px 10px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">
-    <span class="logo-icon">🧠</span>
-    <h1>Sentiment Analyzer <span>v1.0</span></h1>
-  </div>
-  <a class="api-link" href="/docs" target="_blank">📖 API Docs</a>
-</header>
+  <header>
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <h1>Sentiment & Expression</h1>
+      <span class="version">v1.0</span>
+    </div>
+    <a href="/docs" class="api-link" target="_blank">API Docs</a>
+  </header>
 
-<main>
-  <!-- Tabs -->
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('single')">✍️ Single Text</div>
-    <div class="tab" onclick="switchTab('bulk')">📋 Bulk Analysis</div>
-  </div>
+  <main>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('single')">Single Text</div>
+      <div class="tab" onclick="switchTab('bulk')">Bulk Analysis</div>
+      <div class="tab" onclick="switchTab('face')">Face Camera</div>
+    </div>
 
-  <!-- Single Tab -->
-  <div id="tab-single" class="tab-panel active">
-    <div class="card">
-      <div class="card-title">Masukkan Teks</div>
-      <div class="input-wrap">
-        <textarea id="inputText" placeholder="Tulis kalimat di sini... (Bahasa Indonesia atau English)" oninput="updateChar()"></textarea>
-        <span class="char-count"><span id="charCount">0</span> karakter</span>
+    <!-- Tab 1: Single Text -->
+    <div id="tab-single" class="tab-panel active">
+      <div class="card">
+        <span class="card-label">Input Teks</span>
+        <div class="input-wrap">
+          <textarea id="inputText" oninput="updateChar()" placeholder="Masukkan kalimat atau ulasan yang ingin dianalisis..."></textarea>
+          <span class="char-count"><span id="charCount">0</span> karakter</span>
+        </div>
+
+        <div class="controls">
+          <select id="langSelect">
+            <option value="auto">Auto Detect</option>
+            <option value="id">Indonesia</option>
+            <option value="en">English</option>
+          </select>
+          <button class="btn btn-secondary" onclick="clearAll()">Reset</button>
+          <button id="analyzeBtn" class="btn btn-primary" onclick="analyzeSingle()">
+            <span id="spinner" class="spinner"></span>
+            <span id="btnText">Analisis Teks</span>
+          </button>
+        </div>
       </div>
-      <div class="controls">
-        <select id="langSelect">
-          <option value="auto">🌐 Auto Detect</option>
-          <option value="id">🇮🇩 Indonesia</option>
-          <option value="en">🇺🇸 English</option>
-        </select>
-        <button class="btn btn-clear" onclick="clearAll()">↺ Clear</button>
-        <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeSingle()">
-          <div class="spinner" id="spinner"></div>
-          <span id="btnText">Analisis Sekarang</span>
-        </button>
+
+      <div id="result">
+        <div id="sentimentBanner" class="status-banner">
+          <div class="banner-main">
+            <h2 id="resultLabel">-</h2>
+            <p id="resultSub">-</p>
+          </div>
+        </div>
+
+        <div class="scores-grid">
+          <div class="score-box score-pos">
+            <label>Skor Positif</label>
+            <div id="posScore" class="value">0.0</div>
+          </div>
+          <div class="score-box score-neg">
+            <label>Skor Negatif</label>
+            <div id="negScore" class="value">0.0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="bar-labels">
+            <span>Distribusi Positif</span>
+            <span>Distribusi Negatif</span>
+          </div>
+          <div class="bar-bg">
+            <div id="barPos" class="bar-fill-pos" style="width: 0%;"></div>
+            <div id="barNeg" class="bar-fill-neg" style="width: 0%;"></div>
+          </div>
+
+          <div id="posWords" style="margin-top: 16px;"></div>
+          <div id="negWords" style="margin-top: 16px;"></div>
+          <div id="metaInfo" class="meta"></div>
+        </div>
       </div>
     </div>
 
-    <!-- Result -->
-    <div id="result">
-      <div id="sentimentBanner" class="sentiment-banner">
-        <div class="banner-emoji" id="resultEmoji"></div>
-        <div class="banner-text">
-          <h2 id="resultLabel" class=""></h2>
-          <p id="resultSub"></p>
+    <!-- Tab 2: Bulk Analysis -->
+    <div id="tab-bulk" class="tab-panel">
+      <div class="card">
+        <span class="card-label">Analisis Batch (Maksimal 50 Baris)</span>
+        <textarea id="bulkInput" placeholder="Masukkan satu kalimat per baris..."></textarea>
+        <div class="controls">
+          <select id="bulkLang">
+            <option value="auto">Auto Detect</option>
+            <option value="id">Indonesia</option>
+            <option value="en">English</option>
+          </select>
+          <button class="btn btn-primary" onclick="analyzeBulk()">Proses Semua Baris</button>
+        </div>
+      </div>
+      <div id="bulkResult"></div>
+    </div>
+
+    <!-- Tab 3: Face Camera -->
+    <div id="tab-face" class="tab-panel">
+      <div class="status-strip">
+        <span id="statusDot" class="dot loading"></span>
+        <span id="statusText">Menyiapkan model deteksi wajah...</span>
+      </div>
+
+      <div class="card">
+        <div class="camera-wrap">
+          <video id="video" autoplay muted playsinline></video>
+          <canvas id="overlay"></canvas>
+          <div id="placeholder" class="placeholder-cam">
+            <strong>Kamera Nonaktif</strong>
+            <span>Tekan tombol Mulai Kamera di bawah untuk memulai deteksi</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="startBtn" class="btn btn-primary" onclick="startCamera()" disabled>Mulai Kamera</button>
+          <button id="stopBtn" class="btn btn-danger" onclick="stopCamera()" style="display: none; flex: 1;">Matikan Kamera</button>
+          <button class="btn btn-secondary" onclick="clearHistory()">Hapus Riwayat</button>
         </div>
       </div>
 
-      <div class="scores-grid">
-        <div class="score-box score-pos">
-          <label>😊 Skor Positif</label>
-          <div class="value" id="posScore">0</div>
-        </div>
-        <div class="score-box score-neg">
-          <label>😔 Skor Negatif</label>
-          <div class="value" id="negScore">0</div>
+      <div id="moodCard" class="status-banner banner-WAITING">
+        <div class="banner-main">
+          <h2 id="moodLabel" class="color-WAITING">Menunggu Input Kamera</h2>
+          <p id="moodSub">Nyalakan kamera dan posisikan wajah menghadap ke lensa</p>
         </div>
       </div>
 
       <div class="card">
-        <div class="bar-labels">
-          <span>Positif</span>
-          <span>Negatif</span>
-        </div>
-        <div class="bar-bg">
-          <div class="bar-fill-pos" id="barPos" style="width:0%"></div>
-          <div class="bar-fill-neg" id="barNeg" style="width:0%"></div>
+        <span class="card-label">Rincian Ekspresi</span>
+        <div class="emotions-grid">
+          <div class="emo-bar emo-happy">
+            <label>Senang <span id="pct-happy">0%</span></label>
+            <div class="emo-track"><div id="bar-happy" class="emo-fill" style="width: 0%;"></div></div>
+          </div>
+          <div class="emo-bar emo-sad">
+            <label>Sedih <span id="pct-sad">0%</span></label>
+            <div class="emo-track"><div id="bar-sad" class="emo-fill" style="width: 0%;"></div></div>
+          </div>
+          <div class="emo-bar emo-angry">
+            <label>Marah <span id="pct-angry">0%</span></label>
+            <div class="emo-track"><div id="bar-angry" class="emo-fill" style="width: 0%;"></div></div>
+          </div>
+          <div class="emo-bar emo-fearful">
+            <label>Takut <span id="pct-fearful">0%</span></label>
+            <div class="emo-track"><div id="bar-fearful" class="emo-fill" style="width: 0%;"></div></div>
+          </div>
+          <div class="emo-bar emo-disgusted">
+            <label>Jijik <span id="pct-disgusted">0%</span></label>
+            <div class="emo-track"><div id="bar-disgusted" class="emo-fill" style="width: 0%;"></div></div>
+          </div>
+          <div class="emo-bar emo-surprised">
+            <label>Terkejut <span id="pct-surprised">0%</span></label>
+            <div class="emo-track"><div id="bar-surprised" class="emo-fill" style="width: 0%;"></div></div>
+          </div>
+          <div class="emo-bar emo-neutral" style="grid-column: span 2;">
+            <label>Netral <span id="pct-neutral">0%</span></label>
+            <div class="emo-track"><div id="bar-neutral" class="emo-fill" style="width: 0%;"></div></div>
+          </div>
         </div>
       </div>
 
-      <div class="card" id="wordsCard">
-        <div id="posWords"></div>
-        <div id="negWords" style="margin-top:14px"></div>
-
-        <div class="meta" id="metaInfo"></div>
+      <div class="card">
+        <span class="card-label">Log Perubahan Ekspresi</span>
+        <div id="historyList" class="history-list">
+          <span style="color: var(--text-muted); font-size: 0.84rem;">Belum ada rekaman perubahan ekspresi.</span>
+        </div>
       </div>
     </div>
-  </div>
+  </main>
 
-  <!-- Bulk Tab -->
-  <div id="tab-bulk" class="tab-panel">
-    <div class="card">
-      <div class="card-title">Analisis Banyak Teks Sekaligus (maks. 50)</div>
-      <textarea id="bulkInput" placeholder="Tulis setiap kalimat di baris baru:&#10;Saya sangat senang hari ini!&#10;Produk ini sangat mengecewakan.&#10;Cuacanya biasa saja." style="min-height:160px"></textarea>
-      <div class="controls">
-        <select id="bulkLang">
-          <option value="auto">🌐 Auto Detect</option>
-          <option value="id">🇮🇩 Indonesia</option>
-          <option value="en">🇺🇸 English</option>
-        </select>
-        <button class="btn btn-primary" onclick="analyzeBulk()">📊 Analisis Semua</button>
-      </div>
-    </div>
-    <div id="bulkResult"></div>
-  </div>
-</main>
+  <script>
+    const API = "";
 
-<script>
-  const API = "";
+    // ── Tab Navigation ──────────────────────────────────────────────────────────
+    function switchTab(name) {
+      const tabNames = ["single", "bulk", "face"];
+      document.querySelectorAll(".tab").forEach((t, i) => {
+        t.classList.toggle("active", tabNames[i] === name);
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
 
-  function switchTab(name) {
-    document.querySelectorAll(".tab").forEach((t,i) => t.classList.toggle("active", ["single","bulk"][i] === name));
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-    document.getElementById("tab-" + name).classList.add("active");
-  }
+      // Matikan kamera otomatis jika berpindah ke tab teks agar hemat resource
+      if (name !== "face" && stream) {
+        stopCamera();
+      }
+    }
 
-  function updateChar() {
-    document.getElementById("charCount").textContent = document.getElementById("inputText").value.length;
-  }
+    // ── Single Text Analysis ────────────────────────────────────────────────────
+    function updateChar() {
+      document.getElementById("charCount").textContent = document.getElementById("inputText").value.length;
+    }
 
-  function clearAll() {
-    document.getElementById("inputText").value = "";
-    document.getElementById("charCount").textContent = "0";
-    document.getElementById("result").style.display = "none";
-  }
+    function clearAll() {
+      document.getElementById("inputText").value = "";
+      document.getElementById("charCount").textContent = "0";
+      document.getElementById("result").style.display = "none";
+    }
 
-  function setLoading(on) {
-    document.getElementById("spinner").style.display = on ? "block" : "none";
-    document.getElementById("btnText").textContent = on ? "Menganalisis..." : "Analisis Sekarang";
-    document.getElementById("analyzeBtn").disabled = on;
-  }
+    function setLoading(on) {
+      document.getElementById("spinner").style.display = on ? "inline-block" : "none";
+      document.getElementById("btnText").textContent = on ? "Memproses..." : "Analisis Teks";
+      document.getElementById("analyzeBtn").disabled = on;
+    }
 
-  async function analyzeSingle() {
-    const text = document.getElementById("inputText").value.trim();
-    const language = document.getElementById("langSelect").value;
-    if (!text) { alert("Masukkan teks terlebih dahulu!"); return; }
+    async function analyzeSingle() {
+      const text = document.getElementById("inputText").value.trim();
+      const language = document.getElementById("langSelect").value;
+      if (!text) {
+        alert("Masukkan teks terlebih dahulu.");
+        return;
+      }
 
-    setLoading(true);
-    try {
-      const res = await fetch(API + "/analyze", {
+      setLoading(true);
+      try {
+        const res = await fetch(API + "/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, language })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Terjadi kesalahan");
+        showResult(data);
+      } catch (e) {
+        alert("Error: " + e.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function showResult(d) {
+      const banner = document.getElementById("sentimentBanner");
+      banner.className = "status-banner banner-" + d.label;
+
+      const labelEl = document.getElementById("resultLabel");
+      labelEl.textContent = d.label;
+      labelEl.className = "color-" + d.label;
+
+      const conf = Math.round(d.confidence * 100);
+      document.getElementById("resultSub").textContent =
+        `Tingkat kepercayaan ${conf}% · Bahasa ${d.language === "id" ? "Indonesia" : "Inggris"}`;
+
+      document.getElementById("posScore").textContent = d.positive_score.toFixed(1);
+      document.getElementById("negScore").textContent = d.negative_score.toFixed(1);
+
+      const total = d.positive_score + d.negative_score || 1;
+      setTimeout(() => {
+        document.getElementById("barPos").style.width = (d.positive_score / total * 100) + "%";
+        document.getElementById("barNeg").style.width = (d.negative_score / total * 100) + "%";
+      }, 50);
+
+      let posHtml = "";
+      if (d.matched_positive.length) {
+        posHtml = `<span class="card-label">Kata Positif Terdeteksi</span><div class="tags-row">` +
+          d.matched_positive.map(w => `<span class="tag tag-pos">${w}</span>`).join("") + `</div>`;
+      }
+      document.getElementById("posWords").innerHTML = posHtml;
+
+      let negHtml = "";
+      if (d.matched_negative.length) {
+        negHtml = `<span class="card-label">Kata Negatif Terdeteksi</span><div class="tags-row">` +
+          d.matched_negative.map(w => `<span class="tag tag-neg">${w}</span>`).join("") + `</div>`;
+      }
+      document.getElementById("negWords").innerHTML = negHtml;
+
+      document.getElementById("metaInfo").innerHTML =
+        `<span>Total Kata: <b>${d.word_count}</b></span>` +
+        `<span>Waktu Analisis: <b>${new Date(d.analyzed_at).toLocaleTimeString("id")}</b></span>`;
+
+      document.getElementById("result").style.display = "block";
+      document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // ── Bulk Text Analysis ──────────────────────────────────────────────────────
+    async function analyzeBulk() {
+      const raw = document.getElementById("bulkInput").value.trim();
+      const language = document.getElementById("bulkLang").value;
+      if (!raw) {
+        alert("Masukkan teks terlebih dahulu.");
+        return;
+      }
+
+      const texts = raw.split("\n").map(t => t.trim()).filter(Boolean);
+      if (texts.length > 50) {
+        alert("Maksimal 50 baris kalimat.");
+        return;
+      }
+
+      const res = await fetch(API + "/analyze/bulk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, language })
+        body: JSON.stringify({ texts, language })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Error");
-      showResult(data);
-    } catch(e) {
-      alert("Error: " + e.message);
-    } finally {
-      setLoading(false);
+
+      const summaryKeys = Object.keys(data.summary);
+      let summaryHtml = summaryKeys.map(k =>
+        `<span class="badge ${k}">${k}: ${data.summary[k]}</span>`
+      ).join(" ");
+
+      let itemsHtml = data.results.map(r =>
+        `<div class="bulk-item">
+          <span class="badge ${r.label}">${r.label}</span>
+          <span style="color:var(--text);flex:1">${r.text}</span>
+          <span style="font-family:'JetBrains Mono',monospace;color:var(--text-muted);font-size:0.75rem">${Math.round(r.confidence * 100)}%</span>
+        </div>`
+      ).join("");
+
+      document.getElementById("bulkResult").innerHTML =
+        `<div class="card">
+          <span class="card-label">Ringkasan Hasil — ${data.total} Baris</span>
+          <div class="tags-row">${summaryHtml}</div>
+          <div class="bulk-results">${itemsHtml}</div>
+        </div>`;
     }
-  }
 
-  function showResult(d) {
-    const banner = document.getElementById("sentimentBanner");
-    banner.className = "sentiment-banner banner-" + d.label;
-    document.getElementById("resultEmoji").textContent = d.emoji;
-
-    const labelEl = document.getElementById("resultLabel");
-    labelEl.textContent = d.label;
-    labelEl.className = "color-" + d.label;
-
-    const conf = Math.round(d.confidence * 100);
-    document.getElementById("resultSub").textContent =
-      `Kepercayaan: ${conf}% · Bahasa: ${d.language === "id" ? "Indonesia" : "English"}`;
-
-    document.getElementById("posScore").textContent = d.positive_score.toFixed(1);
-    document.getElementById("negScore").textContent = d.negative_score.toFixed(1);
-
-    const total = d.positive_score + d.negative_score || 1;
-    setTimeout(() => {
-      document.getElementById("barPos").style.width = (d.positive_score / total * 100) + "%";
-      document.getElementById("barNeg").style.width = (d.negative_score / total * 100) + "%";
-    }, 50);
-
-    let posHtml = "";
-    if (d.matched_positive.length) {
-      posHtml = `<div class="card-title">✅ Kata Positif Terdeteksi</div><div class="tags-row">` +
-        d.matched_positive.map(w => `<span class="tag tag-pos">${w}</span>`).join("") + `</div>`;
-    }
-    document.getElementById("posWords").innerHTML = posHtml;
-
-    let negHtml = "";
-    if (d.matched_negative.length) {
-      negHtml = `<div class="card-title">❌ Kata Negatif Terdeteksi</div><div class="tags-row">` +
-        d.matched_negative.map(w => `<span class="tag tag-neg">${w}</span>`).join("") + `</div>`;
-    }
-    document.getElementById("negWords").innerHTML = negHtml;
-
-    document.getElementById("metaInfo").innerHTML =
-      `<span>Jumlah Kata: <b>${d.word_count}</b></span>` +
-      `<span>Dianalisis: <b>${new Date(d.analyzed_at).toLocaleTimeString("id")}</b></span>`;
-
-    document.getElementById("result").style.display = "block";
-    document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  async function analyzeBulk() {
-    const raw = document.getElementById("bulkInput").value.trim();
-    const language = document.getElementById("bulkLang").value;
-    if (!raw) { alert("Masukkan teks terlebih dahulu!"); return; }
-
-    const texts = raw.split("\n").map(t => t.trim()).filter(Boolean);
-    if (texts.length > 50) { alert("Maksimal 50 kalimat!"); return; }
-
-    const res = await fetch(API + "/analyze/bulk", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texts, language })
+    document.addEventListener("keydown", e => {
+      if (e.ctrlKey && e.key === "Enter") analyzeSingle();
     });
-    const data = await res.json();
 
-    const summaryKeys = Object.keys(data.summary);
-    let summaryHtml = summaryKeys.map(k =>
-      `<span class="tag bulk-badge ${k}">${k}: ${data.summary[k]}</span>`
-    ).join(" ");
+    // ── Face Detection & Expression ─────────────────────────────────────────────
+    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
+    let stream = null;
+    let detectionLoop = null;
+    let modelsLoaded = false;
+    let history = [];
 
-    let itemsHtml = data.results.map((r, i) =>
-      `<div class="bulk-item">
-        <span class="bulk-badge ${r.label}">${r.emoji} ${r.label}</span>
-        <span style="color:var(--text);flex:1">${r.text}</span>
-        <span style="color:var(--muted);font-size:0.78rem">${Math.round(r.confidence*100)}%</span>
-      </div>`
-    ).join("");
+    const video   = document.getElementById('video');
+    const overlay = document.getElementById('overlay');
+    const ctx     = overlay.getContext('2d');
 
-    document.getElementById("bulkResult").innerHTML = `
-      <div class="card">
-        <div class="card-title">📊 Ringkasan — ${data.total} Teks</div>
-        <div class="tags-row">${summaryHtml}</div>
-        <div class="bulk-results" style="margin-top:16px">${itemsHtml}</div>
-      </div>`;
-  }
+    async function loadModels() {
+      setStatus('loading', 'Memuat model deteksi wajah...');
+      try {
+        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+        await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
+        modelsLoaded = true;
+        setStatus('ready', 'Model siap digunakan');
+        document.getElementById('startBtn').disabled = false;
+      } catch (e) {
+        setStatus('error', 'Gagal memuat model: ' + e.message);
+      }
+    }
 
-  // Enter key shortcut
-  document.addEventListener("keydown", e => {
-    if (e.ctrlKey && e.key === "Enter") analyzeSingle();
-  });
-</script>
+    function setStatus(type, msg) {
+      document.getElementById('statusDot').className = 'dot ' + type;
+      document.getElementById('statusText').textContent = msg;
+    }
 
+    async function startCamera() {
+      if (!modelsLoaded) return;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 1280 }, audio: false });
+        video.srcObject = stream;
+        document.getElementById('placeholder').style.display = 'none';
+        document.getElementById('startBtn').style.display = 'none';
+        document.getElementById('stopBtn').style.display = 'inline-flex';
+        setStatus('ready', 'Kamera aktif · Memindai ekspresi wajah');
+        video.addEventListener('playing', startDetection, { once: true });
+      } catch (e) {
+        setStatus('error', 'Akses kamera ditolak: ' + e.message);
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      if (detectionLoop) {
+        clearInterval(detectionLoop);
+        detectionLoop = null;
+      }
+      document.getElementById('placeholder').style.display = 'flex';
+      document.getElementById('startBtn').style.display = 'inline-flex';
+      document.getElementById('stopBtn').style.display = 'none';
+      ctx.clearRect(0, 0, overlay.width, overlay.height);
+      setStatus('ready', 'Kamera dimatikan');
+      setMoodCard('WAITING', 'Menunggu Input Kamera', 'Nyalakan kamera dan posisikan wajah menghadap ke lensa');
+    }
+
+    function startDetection() {
+      overlay.width  = video.videoWidth;
+      overlay.height = video.videoHeight;
+
+      detectionLoop = setInterval(async () => {
+        if (!stream) return;
+        try {
+          const result = await faceapi
+            .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224 }))
+            .withFaceExpressions();
+
+          ctx.clearRect(0, 0, overlay.width, overlay.height);
+          if (!result) {
+            setMoodCard('WAITING', 'Wajah Tidak Terdeteksi', 'Pastikan pencahayaan cukup dan wajah menghadap kamera');
+            return;
+          }
+
+          drawFaceBox(result);
+          updateEmotionBars(result.expressions);
+          const mood = classifyMood(result.expressions);
+          setMoodCard(mood.label, mood.labelID, mood.desc);
+          addHistory(mood);
+        } catch (e) {
+          console.warn(e);
+        }
+      }, 400);
+    }
+
+    function drawFaceBox(result) {
+      const box = result.detection.box;
+      const mood = classifyMood(result.expressions);
+      const colors = { POSITIF: '#10b981', NEGATIF: '#ef4444', NETRAL: '#9ca3af', WAITING: '#6b7280' };
+      const c = colors[mood.label] || '#6b7280';
+
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(box.x, box.y, box.width, box.height);
+    }
+
+    function classifyMood(ex) {
+      const positiveScore = (ex.happy || 0) + (ex.surprised || 0) * 0.3;
+      const negativeScore = (ex.angry || 0) + (ex.sad || 0) + (ex.fearful || 0) + (ex.disgusted || 0);
+      const neutralScore  = ex.neutral || 0;
+
+      const topEmotion = Object.entries(ex).sort((a, b) => b[1] - a[1])[0][0];
+      const conf = Math.round(Math.max(positiveScore, negativeScore, neutralScore) * 100);
+      const emoMap = {
+        happy: 'Senang',
+        surprised: 'Terkejut',
+        neutral: 'Netral',
+        sad: 'Sedih',
+        angry: 'Marah',
+        fearful: 'Takut',
+        disgusted: 'Jijik'
+      };
+
+      if (topEmotion === 'happy' || (positiveScore > negativeScore && positiveScore > neutralScore)) {
+        return { label: 'POSITIF', labelID: 'POSITIF', desc: `Ekspresi dominan: ${emoMap[topEmotion]} · Kepercayaan ${conf}%` };
+      } else if (negativeScore > positiveScore && negativeScore > neutralScore * 0.6) {
+        return { label: 'NEGATIF', labelID: 'NEGATIF', desc: `Ekspresi dominan: ${emoMap[topEmotion]} · Kepercayaan ${conf}%` };
+      } else {
+        return { label: 'NETRAL', labelID: 'NETRAL', desc: `Ekspresi dominan: Netral · Kepercayaan ${conf}%` };
+      }
+    }
+
+    function setMoodCard(label, title, desc) {
+      const card  = document.getElementById('moodCard');
+      const lblEl = document.getElementById('moodLabel');
+      const subEl = document.getElementById('moodSub');
+      card.className = 'status-banner banner-' + label;
+      lblEl.textContent = title;
+      lblEl.className = 'color-' + label;
+      subEl.textContent = desc;
+    }
+
+    function updateEmotionBars(ex) {
+      const keys = ['happy', 'sad', 'angry', 'fearful', 'disgusted', 'surprised', 'neutral'];
+      keys.forEach(k => {
+        const pct = Math.round((ex[k] || 0) * 100);
+        document.getElementById('bar-' + k).style.width = pct + '%';
+        document.getElementById('pct-' + k).textContent = pct + '%';
+      });
+    }
+
+    let lastLabel = null;
+    function addHistory(mood) {
+      if (mood.label === lastLabel || mood.label === 'WAITING') return;
+      lastLabel = mood.label;
+      const now = new Date().toLocaleTimeString('id');
+      history.unshift({ label: mood.label, labelID: mood.labelID, time: now });
+      if (history.length > 30) history.pop();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const el = document.getElementById('historyList');
+      if (!history.length) {
+        el.innerHTML = '<span style="color: var(--text-muted); font-size: 0.84rem;">Belum ada rekaman perubahan ekspresi.</span>';
+        return;
+      }
+      el.innerHTML = history.map(h =>
+        `<div class="history-item">
+          <span class="badge ${h.label}">${h.labelID}</span>
+          <span class="history-time">${h.time}</span>
+        </div>`
+      ).join('');
+    }
+
+    function clearHistory() {
+      history = [];
+      lastLabel = null;
+      renderHistory();
+    }
+
+    window.addEventListener('load', loadModels);
+  </script>
 </body>
 </html>
